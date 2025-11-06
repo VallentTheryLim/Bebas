@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
@@ -33,13 +32,13 @@ class _SignInPageState extends State<SignInPage> {
                   TextFormField(
                     controller: _email,
                     decoration: const InputDecoration(labelText: 'Email'),
-                    validator: (v) => (v==null || v.isEmpty) ? 'Required' : null,
+                    validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
                   ),
                   TextFormField(
                     controller: _password,
                     decoration: const InputDecoration(labelText: 'Password'),
                     obscureText: true,
-                    validator: (v) => (v==null || v.isEmpty) ? 'Required' : null,
+                    validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
                   ),
                   const SizedBox(height: 16),
                   _loading
@@ -49,19 +48,26 @@ class _SignInPageState extends State<SignInPage> {
                             if (!(_form.currentState?.validate() ?? false)) return;
                             setState(() => _loading = true);
                             try {
-                              await context.read<AuthProvider>().signIn(_email.text, _password.text);
+                              await context.read<AuthProvider>().signIn(
+                                    _email.text,
+                                    _password.text,
+                                  );
+                              // sukses → RootGate bakal arahkan ke Shell
                             } catch (e) {
                               if (!mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(e.toString())),
+                              );
                             } finally {
                               if (mounted) setState(() => _loading = false);
                             }
                           },
                           child: const Text('Sign In'),
                         ),
-                  const SizedBox(height: 8),
                   TextButton(
-                    onPressed: () => Navigator.pushReplacementNamed(context, '/signup'),
+                    onPressed: () {
+                      Navigator.pushReplacementNamed(context, '/signup');
+                    },
                     child: const Text('Create an account'),
                   ),
                 ],

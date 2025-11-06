@@ -15,11 +15,6 @@ class RootGate extends StatelessWidget {
     final ob = context.watch<OnboardingProvider>();
     final auth = context.watch<AuthProvider>();
 
-    // Tunggu bootstrap provider selesai minimal 1 frame
-    if (ob.done == false && auth.isSignedIn == false) {
-      // fallthrough to checks
-    }
-
     if (!ob.done) {
       return const OnboardingPage();
     }

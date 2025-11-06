@@ -1,42 +1,49 @@
-
 import 'package:flutter/foundation.dart';
-import '../core/storage.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthProvider with ChangeNotifier {
-  String? _email;
-  String? get email => _email;
-  bool get isSignedIn => _email != null;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  User? get user => _auth.currentUser;
+  bool get isSignedIn => user != null;
+  String? get email => user?.email;
 
   AuthProvider() {
-    _bootstrap();
+    // listen setiap kali user login/logout
+    _auth.authStateChanges().listen((_) {
+      notifyListeners();
+    });
   }
 
-  Future<void> _bootstrap() async {
-    _email = await AppStorage.getAuthEmail();
-    notifyListeners();
+  Future<void> signUp(String email, String password) async {
+    if (email.trim().isEmpty || password.length < 6) {
+      throw Exception('Email tidak boleh kosong dan password minimal 6 karakter');
+    }
+    try {
+      await _auth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+    } on FirebaseAuthException catch (e) {
+      throw Exception(e.message ?? 'Gagal mendaftar');
+    }
   }
 
   Future<void> signIn(String email, String password) async {
     if (email.trim().isEmpty || password.isEmpty) {
       throw Exception('Email/password tidak boleh kosong');
     }
-    await AppStorage.setAuthEmail(email.trim());
-    _email = email.trim();
-    notifyListeners();
-  }
-
-  Future<void> signUp(String email, String password) async {
-    if (email.trim().isEmpty || password.length < 4) {
-      throw Exception('Password minimal 4 karakter');
+    try {
+      await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+    } on FirebaseAuthException catch (e) {
+      throw Exception(e.message ?? 'Gagal login: ${e.message}');
     }
-    await AppStorage.setAuthEmail(email.trim());
-    _email = email.trim();
-    notifyListeners();
   }
 
   Future<void> signOut() async {
-    await AppStorage.setAuthEmail(null);
-    _email = null;
-    notifyListeners();
+    await _auth.signOut();
   }
 }

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
@@ -33,37 +32,70 @@ class _SignUpPageState extends State<SignUpPage> {
                   TextFormField(
                     controller: _email,
                     decoration: const InputDecoration(labelText: 'Email'),
-                    validator: (v) => (v==null || v.isEmpty) ? 'Required' : null,
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (v) {
+                      if (v == null || v.isEmpty) return 'Email wajib diisi';
+                      if (!v.contains('@')) return 'Format email tidak valid';
+                      return null;
+                    },
                   ),
                   TextFormField(
                     controller: _password,
                     decoration: const InputDecoration(labelText: 'Password'),
                     obscureText: true,
-                    validator: (v) => (v==null || v.length < 4) ? 'Min 4 chars' : null,
+                    validator: (v) {
+                      if (v == null || v.isEmpty) {
+                        return 'Password wajib diisi';
+                      }
+                      if (v.length < 6) {
+                        return 'Minimal 6 karakter (syarat Firebase)';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 16),
                   _loading
                       ? const CircularProgressIndicator()
                       : FilledButton(
                           onPressed: () async {
-                            if (!(_form.currentState?.validate() ?? false)) return;
+                            if (!(_form.currentState?.validate() ?? false)) {
+                              return;
+                            }
                             setState(() => _loading = true);
                             try {
-                              await context.read<AuthProvider>().signUp(_email.text, _password.text);
+                              await context.read<AuthProvider>().signUp(
+                                    _email.text.trim(),
+                                    _password.text,
+                                  );
                               if (!mounted) return;
-                              Navigator.pushReplacementNamed(context, '/signin');
+
+                              // Tidak perlu pindah ke /signin.
+                              // Setelah sign up, user langsung login,
+                              // RootGate akan mengarahkan ke Shell.
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Registrasi berhasil'),
+                                ),
+                              );
                             } catch (e) {
                               if (!mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(e.toString())),
+                              );
                             } finally {
-                              if (mounted) setState(() => _loading = false);
+                              if (mounted) {
+                                setState(() => _loading = false);
+                              }
                             }
                           },
                           child: const Text('Create Account'),
                         ),
                   const SizedBox(height: 8),
                   TextButton(
-                    onPressed: () => Navigator.pushReplacementNamed(context, '/signin'),
+                    onPressed: () {
+                      // Kalau user sudah punya akun, pindah ke Sign In
+                      Navigator.pushReplacementNamed(context, '/signin');
+                    },
                     child: const Text('Already have an account? Sign in'),
                   ),
                 ],

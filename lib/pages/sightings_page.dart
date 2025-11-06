@@ -21,7 +21,7 @@ class _SightingsPageState extends State<SightingsPage> {
   Widget build(BuildContext context) {
     final prov = context.watch<SightingProvider>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Sightings (SQLite)')),
+      appBar: AppBar(title: const Text('Home Page')),
       body: !prov.loaded
           ? const Center(child: CircularProgressIndicator())
           : (prov.lastError != null
